@@ -30,9 +30,13 @@ public class ShowDto {
     private ShowFormat format;
     private BigDecimal silverPrice;
     private BigDecimal goldPrice;
+    private BigDecimal platinumPrice;
+    private BigDecimal reclinerPrice;
     private BigDecimal premiumPrice;
     private BigDecimal startingPrice;
     private Long availableSeats;
     private Long totalSeats;
     private ShowStatus status;
+    private Boolean verified;
+    private String sourceName;
 }

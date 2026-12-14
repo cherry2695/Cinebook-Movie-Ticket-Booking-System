@@ -9,8 +9,10 @@ export const setAccessToken = (token: string | null) => {
 
 export const getAccessToken = () => accessToken;
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+
 export const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -43,7 +45,7 @@ apiClient.interceptors.response.use(
       try {
         if (!refreshPromise) {
           refreshPromise = axios
-            .post<{ accessToken: string }>('/api/auth/refresh', {}, { withCredentials: true })
+            .post<{ accessToken: string }>(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true })
             .then((res) => {
               const newToken = res.data.accessToken;
               setAccessToken(newToken);

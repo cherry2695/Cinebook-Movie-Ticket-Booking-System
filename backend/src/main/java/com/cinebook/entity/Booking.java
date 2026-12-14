@@ -62,6 +62,14 @@ public class Booking extends BaseTimeEntity {
     @Column(name = "coupon_code", length = 40)
     private String couponCode;
 
+    @Column(name = "is_demo_seeded", nullable = false)
+    @Builder.Default
+    private Boolean isDemoSeeded = false;
+
+    @Column(name = "booking_source", nullable = false, length = 80)
+    @Builder.Default
+    private String bookingSource = "CINEBOOK_WEB";
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, columnDefinition = "ENUM('PENDING','CONFIRMED','CANCELLED','FAILED','EXPIRED')")
     @Builder.Default

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Clapperboard, Film, ShieldCheck, Ticket } from 'lucide-react';
+import { Clapperboard, Mail, MapPin, ShieldCheck, Globe } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -17,13 +17,24 @@ export const Footer: React.FC = () => {
               </span>
             </Link>
             <p className="text-sm text-slate-400 max-w-md leading-relaxed">
-              Experience cinema the way it was meant to be watched. Book IMAX, 3D, and Dolby Atmos seats
-              instantly across India&apos;s premier multiplexes with gourmet snacks and QR digital tickets.
+              CineBook brings verified multiplex and heritage single-screen cinema listings, live seat
+              selection, pre-ordered snacks, and instant QR digital tickets across Hyderabad, Chennai,
+              Bengaluru, Andhra Pradesh, and Mumbai.
             </p>
+            <div className="flex items-center gap-4 pt-2 text-xs text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-cinema-red" /> support@cinebook.com
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-cinema-red" /> India Cinema Network
+              </span>
+            </div>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-3">Explore</h3>
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-3">
+              Discover
+            </h3>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
                 <Link to="/movies?status=NOW_SHOWING" className="hover:text-white transition">
@@ -36,8 +47,13 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/cinemas" className="hover:text-white transition">
+                  Theatres &amp; Cinemas
+                </Link>
+              </li>
+              <li>
                 <Link to="/offers" className="hover:text-white transition">
-                  Exclusive Offers &amp; Coupons
+                  Offers &amp; Coupons
                 </Link>
               </li>
               <li>
@@ -49,26 +65,34 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-3">Platform</h3>
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-3">
+              About &amp; Support
+            </h3>
             <ul className="space-y-2 text-sm text-slate-400">
-              <li className="flex items-center gap-2">
-                <Ticket className="w-4 h-4 text-cinema-red" />
-                Instant 5-Min Seat Locking
+              <li>
+                <Link to="/offers" className="hover:text-white transition">
+                  About CineBook
+                </Link>
               </li>
-              <li className="flex items-center gap-2">
-                <Film className="w-4 h-4 text-cinema-red" />
-                ZXing QR &amp; PDF E-Tickets
+              <li>
+                <Link to="/profile" className="hover:text-white transition">
+                  Help &amp; Support
+                </Link>
               </li>
-              <li className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-cinema-red" />
-                Secure Role-Based Access
+              <li className="flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-cinema-red" />
+                Privacy Policy &amp; Terms
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-cinema-red" />
+                @CineBookIndia (X • IG • YT)
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 pt-6 border-t border-cinema-border flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-          <p>&copy; {new Date().getFullYear()} CineBook Entertainment Pvt. Ltd. Original Project Identity.</p>
+          <p>&copy; {new Date().getFullYear()} CineBook Entertainment. Original Brand Identity.</p>
           <p>Spring Boot 3.3 • Java 17 • React TypeScript • MySQL 8.4</p>
         </div>
       </div>

@@ -31,7 +31,7 @@ public class Seat extends BaseTimeEntity {
     private String seatCode;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "category", nullable = false, columnDefinition = "ENUM('SILVER','GOLD','PREMIUM')")
+    @Column(name = "category", nullable = false, columnDefinition = "ENUM('SILVER','GOLD','PLATINUM','RECLINER')")
     private SeatCategory category;
 
     @Column(name = "row_index", nullable = false)

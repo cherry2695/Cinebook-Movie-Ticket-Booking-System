@@ -31,7 +31,7 @@ public class AdminAnalyticsService {
         long totalMovies = movieRepository.count();
         long totalTheatres = theatreRepository.count();
         long totalShows = showRepository.count();
-        long totalBookings = bookingRepository.count();
+        long totalBookings = bookingRepository.countRealBookings();
         long confirmedBookings = bookingRepository.countByStatus(BookingStatus.CONFIRMED);
         long cancelledBookings = bookingRepository.countByStatus(BookingStatus.CANCELLED);
         BigDecimal revenue = bookingRepository.sumConfirmedRevenue();

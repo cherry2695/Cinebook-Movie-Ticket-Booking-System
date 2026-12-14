@@ -1,13 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Calendar, Clock, Play, Star, Ticket, User as UserIcon, X } from 'lucide-react';
+import {
+  Calendar,
+  Clock,
+  Info,
+  Play,
+  Star,
+  ThumbsUp,
+  Ticket,
+  User as UserIcon,
+  X,
+} from 'lucide-react';
 import { movieApi } from '../../api/movieApi';
 import { showSeatApi } from '../../api/showSeatApi';
 import { useCity } from '../../context/CityContext';
 import { useAuth } from '../../context/AuthContext';
 import { extractApiErrorMessage } from '../../api/axiosClient';
 import { Movie, MovieReviewSummary, Show } from '../../types';
-import { ImageWithFallback } from '../../components/common/ImageWithFallback';
+import { MovieImage } from '../../components/common/MovieImage';
 import { ShowtimeCard } from '../../components/booking/ShowtimeCard';
 import toast from 'react-hot-toast';
 
@@ -45,7 +55,7 @@ export const MovieDetailsPage: React.FC = () => {
       .getShowsByMovie(movieId, { cityId: selectedCity?.id })
       .then((list) => {
         setShows(list);
-        if (list.length > 0 && !selectedDate) {
+        if (list.length > 0) {
           setSelectedDate(list[0].showDate);
         }
       })
@@ -56,16 +66,15 @@ export const MovieDetailsPage: React.FC = () => {
   const activeDate = uniqueDates.includes(selectedDate) ? selectedDate : uniqueDates[0] || '';
   const showsForDate = shows.filter((s) => s.showDate === activeDate);
 
-  const groupedByTheatre = showsForDate.reduce<Record<number, { theatreName: string; address: string; shows: Show[] }>>(
-    (acc, s) => {
-      if (!acc[s.theatreId]) {
-        acc[s.theatreId] = { theatreName: s.theatreName, address: s.theatreAddress, shows: [] };
-      }
-      acc[s.theatreId].shows.push(s);
-      return acc;
-    },
-    {}
-  );
+  const groupedByTheatre = showsForDate.reduce<
+    Record<number, { theatreName: string; address: string; shows: Show[] }>
+  >((acc, s) => {
+    if (!acc[s.theatreId]) {
+      acc[s.theatreId] = { theatreName: s.theatreName, address: s.theatreAddress, shows: [] };
+    }
+    acc[s.theatreId].shows.push(s);
+    return acc;
+  }, {});
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,26 +104,33 @@ export const MovieDetailsPage: React.FC = () => {
     );
   }
 
+  const castList =
+    movie.cast && movie.cast.length > 0
+      ? movie.cast
+      : movie.castMembers.split(',').map((name) => ({ actorName: name.trim(), roleName: 'Cast' }));
+
+  const crewList =
+    movie.crew && movie.crew.length > 0
+      ? movie.crew
+      : movie.director.split(',').map((name) => ({ memberName: name.trim(), roleTitle: 'Director' }));
+
   return (
     <div className="space-y-12">
-      {/* Banner Hero */}
+      {/* BookMyShow-Inspired Banner Hero */}
       <div className="relative border-b border-cinema-border overflow-hidden">
         <div className="absolute inset-0">
-          <ImageWithFallback
+          <MovieImage
             src={movie.bannerUrl}
             alt={movie.title}
-            className="w-full h-full object-cover opacity-35"
+            variant="backdrop"
+            className="opacity-35"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/85 to-[#0B0E14]/60" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B0E14] via-[#0B0E14]/90 to-[#0B0E14]/55" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row gap-8 items-start">
           <div className="w-56 sm:w-64 aspect-[2/3] rounded-2xl overflow-hidden border border-white/15 shadow-2xl shrink-0">
-            <ImageWithFallback
-              src={movie.posterUrl}
-              alt={movie.title}
-              className="w-full h-full object-cover"
-            />
+            <MovieImage src={movie.posterUrl} alt={movie.title} variant="poster" />
           </div>
 
           <div className="space-y-4 flex-1">
@@ -125,58 +141,77 @@ export const MovieDetailsPage: React.FC = () => {
               <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-slate-200">
                 {movie.certification}
               </span>
-              <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-slate-200">
-                {movie.language}
-              </span>
+              {movie.formatsSupported && (
+                <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-slate-200">
+                  {movie.formatsSupported}
+                </span>
+              )}
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold text-white">{movie.title}</h1>
 
-            <div className="flex flex-wrap items-center gap-5 text-sm text-slate-300">
-              <span className="flex items-center gap-1.5 text-amber-400 font-bold">
-                <Star className="w-4 h-4 fill-amber-400" />
-                {Number(movie.rating).toFixed(1)}/10
-              </span>
+            {/* Verified Rating Pill */}
+            <div className="inline-flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-2xl bg-cinema-surface/90 border border-cinema-border">
+              {Number(movie.rating) > 0 ? (
+                <span className="flex items-center gap-2 text-white font-extrabold text-base">
+                  <Star className="w-5 h-5 fill-cinema-red text-cinema-red" />
+                  {Number(movie.rating).toFixed(1)}/10
+                </span>
+              ) : (
+                <span className="flex items-center gap-2 text-emerald-400 font-extrabold text-sm">
+                  <ThumbsUp className="w-4 h-4" />
+                  {movie.votesLabel || 'Upcoming Release'}
+                </span>
+              )}
+              {movie.votesLabel && Number(movie.rating) > 0 && (
+                <span className="text-xs text-slate-300 font-semibold">{movie.votesLabel}</span>
+              )}
+              {movie.ratingSource && (
+                <span className="text-[11px] text-slate-400">Source: {movie.ratingSource}</span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 text-sm text-slate-300">
               <span className="flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-slate-400" />
                 {movie.durationMinutes} mins
               </span>
+              <span>•</span>
+              <span>{movie.genre}</span>
+              <span>•</span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-slate-400" />
-                Release: {movie.releaseDate}
+                {movie.releaseDate}
               </span>
-              <span>{movie.genre}</span>
+              <span>•</span>
+              <span>{movie.language}</span>
             </div>
 
             <p className="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
               {movie.description}
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm">
-              <div>
-                <span className="text-slate-400 block text-xs uppercase tracking-wider">Director</span>
-                <span className="text-white font-semibold">{movie.director}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block text-xs uppercase tracking-wider">Cast</span>
-                <span className="text-white font-semibold">{movie.castMembers}</span>
-              </div>
-            </div>
+            {movie.sourceName && (
+              <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                <Info className="w-3.5 h-3.5 text-sky-400" />
+                Listing Source: {movie.sourceName}
+              </p>
+            )}
 
-            <div className="flex flex-wrap gap-3 pt-3">
+            <div className="flex flex-wrap gap-3 pt-2">
               {movie.status === 'NOW_SHOWING' && (
                 <Link
                   to={`/book/movie/${movie.id}`}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-cinema-red hover:bg-cinema-red-hover text-white font-bold text-sm shadow-lg shadow-cinema-red/30 transition"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-cinema-red hover:bg-cinema-red-hover text-white font-bold text-sm shadow-lg shadow-cinema-red/30 transition"
                 >
                   <Ticket className="w-4 h-4" />
-                  Book Tickets
+                  BOOK TICKETS
                 </Link>
               )}
               {movie.trailerUrl && (
                 <button
                   onClick={() => setTrailerOpen(true)}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cinema-elevated hover:bg-slate-700 border border-cinema-border text-white font-semibold text-sm transition"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-cinema-elevated hover:bg-slate-700 border border-cinema-border text-white font-semibold text-sm transition"
                 >
                   <Play className="w-4 h-4 text-cinema-red" />
                   Watch Trailer
@@ -187,14 +222,57 @@ export const MovieDetailsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Showtimes in Selected City */}
+      {/* Cast & Crew */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="space-y-4">
+          <h2 className="text-xl font-extrabold text-white">Cast</h2>
+          <div className="flex flex-wrap gap-4">
+            {castList.map((actor) => (
+              <div
+                key={actor.actorName}
+                className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-cinema-surface border border-cinema-border"
+              >
+                <div className="w-11 h-11 rounded-full bg-gradient-to-br from-cinema-red/40 to-cinema-elevated border border-white/15 flex items-center justify-center text-sm font-extrabold text-white shrink-0">
+                  {actor.actorName.charAt(0)}
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-white">{actor.actorName}</div>
+                  <div className="text-[11px] text-slate-400">{actor.roleName || 'Actor'}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h2 className="text-xl font-extrabold text-white">Crew</h2>
+          <div className="flex flex-wrap gap-4">
+            {crewList.map((member) => (
+              <div
+                key={member.memberName}
+                className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-cinema-surface border border-cinema-border"
+              >
+                <div className="w-11 h-11 rounded-full bg-cinema-elevated border border-white/15 flex items-center justify-center text-sm font-extrabold text-amber-400 shrink-0">
+                  {member.memberName.charAt(0)}
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-white">{member.memberName}</div>
+                  <div className="text-[11px] text-slate-400">{member.roleTitle}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Theatres & Showtimes in Selected City */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-2xl font-extrabold text-white">
-              Showtimes in {selectedCity?.name || 'All Cities'}
+              Theatres Screening in {selectedCity?.name || 'Hyderabad'}
             </h2>
-            <p className="text-sm text-slate-400">Select a date and showtime to pick your seats</p>
+            <p className="text-sm text-slate-400">Select a verified date and showtime</p>
           </div>
           {uniqueDates.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -218,19 +296,32 @@ export const MovieDetailsPage: React.FC = () => {
         {Object.keys(groupedByTheatre).length === 0 ? (
           <div className="rounded-2xl bg-cinema-surface border border-cinema-border p-8 text-center text-slate-400 text-sm">
             {movie.status === 'COMING_SOON'
-              ? 'Bookings for this upcoming movie will open soon.'
-              : `No active shows scheduled in ${selectedCity?.name || 'this city'} yet.`}
+              ? `Releasing on ${movie.releaseDate}. Advance bookings will open once theatre schedules are verified.`
+              : `No verified screenings scheduled in ${selectedCity?.name || 'this city'} for this title yet.`}
           </div>
         ) : (
           <div className="space-y-4">
-            {Object.entries(groupedByTheatre).map(([theatreId, group]) => (
+            {Object.entries(groupedByTheatre).map(([tId, group]) => (
               <div
-                key={theatreId}
+                key={tId}
                 className="rounded-2xl bg-cinema-surface border border-cinema-border p-5 space-y-4"
               >
-                <div>
-                  <h3 className="text-lg font-bold text-white">{group.theatreName}</h3>
-                  <p className="text-xs text-slate-400">{group.address}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <Link
+                      to={`/theatres/${tId}`}
+                      className="text-lg font-bold text-white hover:text-cinema-red transition"
+                    >
+                      {group.theatreName}
+                    </Link>
+                    <p className="text-xs text-slate-400">{group.address}</p>
+                  </div>
+                  <Link
+                    to={`/theatres/${tId}`}
+                    className="text-xs font-semibold text-sky-400 hover:underline"
+                  >
+                    Theatre Info &amp; Directions
+                  </Link>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {group.shows.map((s) => (
@@ -249,14 +340,12 @@ export const MovieDetailsPage: React.FC = () => {
 
       {/* Ratings & Reviews */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pb-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-extrabold text-white">Audience Reviews</h2>
-            <p className="text-sm text-slate-400">
-              Average User Rating: {reviewsData?.averageRating || 0} / 5 ({reviewsData?.totalReviews || 0}{' '}
-              reviews)
-            </p>
-          </div>
+        <div>
+          <h2 className="text-2xl font-extrabold text-white">Audience Reviews</h2>
+          <p className="text-sm text-slate-400">
+            Average CineBook User Rating: {reviewsData?.averageRating || 0} / 5 (
+            {reviewsData?.totalReviews || 0} reviews)
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -292,7 +381,7 @@ export const MovieDetailsPage: React.FC = () => {
                 minLength={5}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Share what you loved about the movie..."
+                placeholder="Share what you thought about the movie..."
                 className="w-full bg-cinema-elevated border border-cinema-border rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cinema-red"
               />
             </div>
@@ -341,7 +430,7 @@ export const MovieDetailsPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
           <div className="w-full max-w-4xl rounded-2xl bg-cinema-surface border border-cinema-border overflow-hidden">
             <div className="flex items-center justify-between px-5 py-3 border-b border-cinema-border">
-              <h3 className="font-bold text-white">{movie.title} — Official Trailer</h3>
+              <h3 className="font-bold text-white">{movie.title} — Trailer</h3>
               <button
                 onClick={() => setTrailerOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white"

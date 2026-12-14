@@ -36,9 +36,9 @@ CineBook is a full-stack cinema discovery and ticket booking platform built with
 Connect directly to the Dockerized MySQL 8.4 database from MySQL Workbench on Windows without installing a separate local MySQL server:
 - **Connection Name:** CineBook Local Docker
 - **Hostname:** `127.0.0.1`
-- **Port:** `3307` (override with `MYSQL_HOST_PORT` if needed)
-- **Username:** `root`
-- **Password:** Value of `MYSQL_ROOT_PASSWORD` in `.env` (default: `cinebook_root_pass`)
+- **Port:** `3307` (override with `MYSQL_PORT` if needed)
+- **Username:** Value of `MYSQL_USERNAME` in `.env` (default: `root`)
+- **Password:** Value of `MYSQL_PASSWORD` in `.env` (default: `cinebook_root_pass`)
 - **Default Schema:** `cinebook_db`
 
 ## Promotional Coupons (Seeded)

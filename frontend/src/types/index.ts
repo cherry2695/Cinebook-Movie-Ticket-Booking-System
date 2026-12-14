@@ -1,8 +1,9 @@
 export type UserRole = 'USER' | 'ADMIN';
-export type MovieStatus = 'NOW_SHOWING' | 'COMING_SOON';
+export type MovieStatus = 'NOW_SHOWING' | 'COMING_SOON' | 'NO_LONGER_SCREENING';
 export type ShowFormat = '2D' | '3D' | 'IMAX';
 export type ShowStatus = 'ACTIVE' | 'CANCELLED';
-export type SeatCategory = 'SILVER' | 'GOLD' | 'PREMIUM';
+export type TheatreType = 'MULTIPLEX' | 'SINGLE_SCREEN';
+export type SeatCategory = 'SILVER' | 'GOLD' | 'PLATINUM' | 'RECLINER';
 export type ShowSeatStatus = 'AVAILABLE' | 'LOCKED' | 'BOOKED';
 export type SeatLockStatus = 'ACTIVE' | 'RELEASED' | 'EXPIRED' | 'CONFIRMED';
 export type FoodCategory = 'POPCORN' | 'BEVERAGES' | 'SNACKS' | 'COMBOS';
@@ -31,7 +32,20 @@ export interface City {
   id: number;
   name: string;
   state: string;
+  regionGroup: string;
   active: boolean;
+}
+
+export interface CastMember {
+  actorName: string;
+  roleName?: string | null;
+  avatarUrl?: string | null;
+}
+
+export interface CrewMember {
+  memberName: string;
+  roleTitle: string;
+  avatarUrl?: string | null;
 }
 
 export interface Movie {
@@ -48,8 +62,18 @@ export interface Movie {
   director: string;
   castMembers: string;
   rating: number;
+  ratingSource?: string | null;
+  votesLabel?: string | null;
+  formatsSupported?: string;
+  tmdbId?: number | null;
+  sourceName?: string;
+  lastUpdatedAt?: string;
   trailerUrl?: string | null;
   status: MovieStatus;
+  languages?: string[] | null;
+  genres?: string[] | null;
+  cast?: CastMember[] | null;
+  crew?: CrewMember[] | null;
 }
 
 export interface PageResponse<T> {
@@ -74,12 +98,23 @@ export interface Theatre {
   id: number;
   cityId: number;
   cityName: string;
+  state: string;
   name: string;
   address: string;
+  locality?: string;
+  theatreType: TheatreType;
   facilities: string;
   contactInfo: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  googleMapsUrl?: string | null;
+  imageUrl?: string | null;
+  sourceName?: string;
+  lastVerifiedAt?: string;
   totalScreens: number;
   active: boolean;
+  operationalStatus?: string;
+  availableMoviesCount?: number;
   screens?: Screen[] | null;
 }
 
@@ -102,11 +137,41 @@ export interface Show {
   format: ShowFormat;
   silverPrice: number;
   goldPrice: number;
+  platinumPrice?: number;
+  reclinerPrice?: number;
   premiumPrice: number;
   startingPrice: number;
   availableSeats: number;
   totalSeats: number;
   status: ShowStatus;
+  verified?: boolean;
+  sourceName?: string;
+}
+
+export interface TheatreMoviesResponse {
+  theatre: Theatre;
+  movies: {
+    movie: Movie;
+    shows: Show[];
+  }[];
+}
+
+export interface GlobalSearchResponse {
+  movies: Movie[];
+  theatres: Theatre[];
+  matchedLanguages: string[];
+  matchedActors: string[];
+}
+
+export interface Offer {
+  id: number;
+  title: string;
+  subtitle: string;
+  couponCode?: string | null;
+  badgeText: string;
+  verified: boolean;
+  active: boolean;
+  validUntil?: string | null;
 }
 
 export interface ShowSeat {

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" width="1280" height="540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.85">
+      <stop offset="0%" stop-color="#07090e"/>
+      <stop offset="45%" stop-color="#23092b"/>
+      <stop offset="100%" stop-color="#9d174d"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="72%" cy="45%" r="52%">
+      <stop offset="0%" stop-color="#f472b6" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#07090e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="540" fill="url(#bg)"/>
+  <rect width="1280" height="540" fill="url(#spot)"/>
+  <circle cx="940" cy="250" r="195" fill="none" stroke="#f472b6" stroke-opacity="0.28" stroke-width="2"/>
+  <circle cx="940" cy="250" r="140" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+  <path d="M0 445 Q320 390 640 445 T1280 420 L1280 540 L0 540 Z" fill="#0B0E14" fill-opacity="0.72"/>
+  <text x="940" y="258" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="800" fill="#f472b6" letter-spacing="4">EETHA</text>
+  <text x="940" y="290" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#e2e8f0" letter-spacing="3">MUSICAL BIOGRAPHY</text>
+</svg>

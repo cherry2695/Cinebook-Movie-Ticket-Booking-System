@@ -52,6 +52,8 @@ public class BookingDto {
     private BigDecimal discountAmount;
     private BigDecimal totalAmount;
     private String couponCode;
+    private Boolean isDemoSeeded;
+    private String bookingSource;
 
     private boolean cancellable;
     private LocalDateTime cancelledAt;

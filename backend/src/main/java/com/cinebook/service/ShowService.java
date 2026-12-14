@@ -37,6 +37,11 @@ public class ShowService {
     private final ShowSeatRepository showSeatRepository;
 
     @Transactional(readOnly = true)
+    public List<ShowDto> getFilteredShows(Long cityId, Long movieId, Long theatreId, LocalDate date) {
+        return mapShowsWithAvailability(showRepository.findFilteredActiveShows(cityId, movieId, theatreId, date));
+    }
+
+    @Transactional(readOnly = true)
     public List<ShowDto> getShowsByMovie(Long movieId, Long cityId, LocalDate date) {
         List<Show> shows = showRepository.findActiveShowsByMovie(movieId, cityId, date);
         return mapShowsWithAvailability(shows);
@@ -136,6 +141,9 @@ public class ShowService {
             throw new ConflictException("Another active show overlaps this screen and time slot.");
         }
 
+        BigDecimal platinum = request.getPlatinumPrice() != null ? request.getPlatinumPrice() : request.getPremiumPrice();
+        BigDecimal recliner = request.getReclinerPrice() != null ? request.getReclinerPrice() : platinum.add(new BigDecimal("140.00"));
+
         Show show = Show.builder()
                 .movie(movie)
                 .theatre(theatre)
@@ -147,8 +155,12 @@ public class ShowService {
                 .format(request.getFormat())
                 .silverPrice(request.getSilverPrice())
                 .goldPrice(request.getGoldPrice())
+                .platinumPrice(platinum)
+                .reclinerPrice(recliner)
                 .premiumPrice(request.getPremiumPrice())
                 .status(request.getStatus() != null ? request.getStatus() : ShowStatus.ACTIVE)
+                .verified(true)
+                .sourceName("Admin Verified Schedule")
                 .build();
         show = showRepository.save(show);
 
@@ -197,15 +209,18 @@ public class ShowService {
         show.setEndTime(endTime);
         show.setLanguage(request.getLanguage().trim());
         show.setFormat(request.getFormat());
+        BigDecimal platinum = request.getPlatinumPrice() != null ? request.getPlatinumPrice() : request.getPremiumPrice();
+        BigDecimal recliner = request.getReclinerPrice() != null ? request.getReclinerPrice() : platinum.add(new BigDecimal("140.00"));
         show.setSilverPrice(request.getSilverPrice());
         show.setGoldPrice(request.getGoldPrice());
+        show.setPlatinumPrice(platinum);
+        show.setReclinerPrice(recliner);
         show.setPremiumPrice(request.getPremiumPrice());
         if (request.getStatus() != null) {
             show.setStatus(request.getStatus());
         }
         show = showRepository.save(show);
 
-        // Update prices on available show seats
         List<ShowSeat> showSeats = showSeatRepository.findByShowIdOrdered(showId);
         for (ShowSeat ss : showSeats) {
             if (ss.getStatus() == ShowSeatStatus.AVAILABLE) {
@@ -244,7 +259,8 @@ public class ShowService {
         return switch (category) {
             case SILVER -> show.getSilverPrice();
             case GOLD -> show.getGoldPrice();
-            case PREMIUM -> show.getPremiumPrice();
+            case PLATINUM -> show.getPlatinumPrice() != null ? show.getPlatinumPrice() : show.getPremiumPrice();
+            case RECLINER -> show.getReclinerPrice() != null ? show.getReclinerPrice() : show.getPremiumPrice();
         };
     }
 
@@ -291,11 +307,15 @@ public class ShowService {
                 .format(s.getFormat())
                 .silverPrice(s.getSilverPrice())
                 .goldPrice(s.getGoldPrice())
+                .platinumPrice(s.getPlatinumPrice())
+                .reclinerPrice(s.getReclinerPrice())
                 .premiumPrice(s.getPremiumPrice())
                 .startingPrice(starting)
                 .availableSeats(availableSeats)
                 .totalSeats(totalSeats)
                 .status(s.getStatus())
+                .verified(s.getVerified())
+                .sourceName(s.getSourceName())
                 .build();
     }
 }

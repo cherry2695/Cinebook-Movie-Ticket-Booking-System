@@ -22,6 +22,10 @@ public class City extends BaseTimeEntity {
     @Column(name = "state", nullable = false, length = 100)
     private String state;
 
+    @Column(name = "region_group", nullable = false, length = 100)
+    @Builder.Default
+    private String regionGroup = "Metro";
+
     @Column(name = "active", nullable = false)
     @Builder.Default
     private Boolean active = true;

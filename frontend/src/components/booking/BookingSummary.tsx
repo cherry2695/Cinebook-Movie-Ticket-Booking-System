@@ -49,13 +49,13 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({
         {selectedSeats.length === 0 ? (
           <p className="text-xs text-slate-500 italic">No seats selected yet.</p>
         ) : (
-          <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
             {selectedSeats.map((s) => (
               <span
                 key={s.seatId}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs font-semibold text-emerald-300"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/40 text-xs font-semibold text-sky-300"
               >
-                {s.seatCode}
+                {s.seatCode} ({s.category})
                 {onRemoveSeat && (
                   <button
                     type="button"

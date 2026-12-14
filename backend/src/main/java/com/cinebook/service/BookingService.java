@@ -149,6 +149,8 @@ public class BookingService {
                 .discountAmount(discountAmount)
                 .totalAmount(totalAmount)
                 .couponCode(appliedCoupon)
+                .isDemoSeeded(false)
+                .bookingSource("CINEBOOK_WEB")
                 .status(BookingStatus.PENDING)
                 .qrToken(UUID.randomUUID().toString())
                 .build();
@@ -375,6 +377,8 @@ public class BookingService {
                 .discountAmount(b.getDiscountAmount())
                 .totalAmount(b.getTotalAmount())
                 .couponCode(b.getCouponCode())
+                .isDemoSeeded(b.getIsDemoSeeded())
+                .bookingSource(b.getBookingSource())
                 .cancellable(isCancellable(b))
                 .cancelledAt(b.getCancelledAt())
                 .cancellationReason(b.getCancellationReason())

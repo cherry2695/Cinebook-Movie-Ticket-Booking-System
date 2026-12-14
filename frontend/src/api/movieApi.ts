@@ -1,5 +1,5 @@
 import { apiClient } from './axiosClient';
-import { Movie, MovieReviewSummary, MovieStatus, PageResponse, Review } from '../types';
+import { GlobalSearchResponse, Movie, MovieReviewSummary, MovieStatus, PageResponse, Review } from '../types';
 
 export const movieApi = {
   getMovies: (params: {
@@ -8,6 +8,11 @@ export const movieApi = {
     genre?: string;
     language?: string;
     certification?: string;
+    format?: string;
+    minRating?: number;
+    cityId?: number;
+    theatreId?: number;
+    date?: string;
     sortBy?: string;
     sortDir?: string;
     page?: number;
@@ -20,13 +25,22 @@ export const movieApi = {
     genre?: string;
     language?: string;
     certification?: string;
+    format?: string;
+    minRating?: number;
+    cityId?: number;
+    theatreId?: number;
+    date?: string;
     sortBy?: string;
     sortDir?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<Movie>>('/movies/search', { params }).then((r) => r.data),
 
-  getNowShowing: () => apiClient.get<Movie[]>('/movies/now-showing').then((r) => r.data),
+  globalSearch: (q: string, cityId?: number) =>
+    apiClient.get<GlobalSearchResponse>('/search', { params: { q, cityId } }).then((r) => r.data),
+
+  getNowShowing: (cityId?: number) =>
+    apiClient.get<Movie[]>('/movies/now-showing', { params: cityId ? { cityId } : {} }).then((r) => r.data),
 
   getComingSoon: () => apiClient.get<Movie[]>('/movies/coming-soon').then((r) => r.data),
 

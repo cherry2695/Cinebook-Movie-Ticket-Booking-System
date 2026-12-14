@@ -9,5 +9,6 @@ public class CityDto {
     private Long id;
     private String name;
     private String state;
+    private String regionGroup;
     private Boolean active;
 }

@@ -6,10 +6,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -25,5 +22,11 @@ public class CityController {
     @Operation(summary = "List active cities with optional search filter")
     public ResponseEntity<List<CityDto>> getCities(@RequestParam(required = false) String search) {
         return ResponseEntity.ok(cityService.getCities(search));
+    }
+
+    @GetMapping("/{cityId}")
+    @Operation(summary = "Get city details by ID")
+    public ResponseEntity<CityDto> getCityById(@PathVariable Long cityId) {
+        return ResponseEntity.ok(cityService.getCityById(cityId));
     }
 }

@@ -6,6 +6,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "movies")
@@ -57,10 +58,31 @@ public class Movie extends BaseTimeEntity {
     @Builder.Default
     private BigDecimal rating = BigDecimal.ZERO;
 
+    @Column(name = "rating_source", length = 120)
+    private String ratingSource;
+
+    @Column(name = "votes_label", length = 60)
+    private String votesLabel;
+
+    @Column(name = "formats_supported", nullable = false, length = 120)
+    @Builder.Default
+    private String formatsSupported = "2D";
+
+    @Column(name = "tmdb_id")
+    private Long tmdbId;
+
+    @Column(name = "source_name", nullable = false, length = 120)
+    @Builder.Default
+    private String sourceName = "BookMyShow Verified Listing";
+
+    @Column(name = "last_updated_at", nullable = false)
+    @Builder.Default
+    private LocalDateTime lastUpdatedAt = LocalDateTime.now();
+
     @Column(name = "trailer_url", length = 500)
     private String trailerUrl;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, columnDefinition = "ENUM('NOW_SHOWING','COMING_SOON')")
+    @Column(name = "status", nullable = false, columnDefinition = "ENUM('NOW_SHOWING','COMING_SOON','NO_LONGER_SCREENING')")
     private MovieStatus status;
 }
