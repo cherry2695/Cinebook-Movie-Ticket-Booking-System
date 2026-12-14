@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" width="1280" height="540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#07090e"/>
+      <stop offset="45%" stop-color="#18181b"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="72%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#07090e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="540" fill="url(#bg)"/>
+  <rect width="1280" height="540" fill="url(#spot)"/>
+  <circle cx="940" cy="250" r="190" fill="none" stroke="#fbbf24" stroke-opacity="0.28" stroke-width="2"/>
+  <circle cx="940" cy="250" r="135" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+  <path d="M0 440 Q320 390 640 445 T1280 420 L1280 540 L0 540 Z" fill="#0B0E14" fill-opacity="0.72"/>
+  <text x="940" y="262" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="800" fill="#fbbf24" letter-spacing="6">CINEBOOK ORIGINAL</text>
+</svg>

@@ -1,0 +1,76 @@
+package com.cinebook.controller;
+
+import com.cinebook.dto.common.PageResponse;
+import com.cinebook.dto.movie.MovieDto;
+import com.cinebook.entity.enums.MovieStatus;
+import com.cinebook.service.MovieService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/movies")
+@RequiredArgsConstructor
+@Tag(name = "Movies", description = "Movie discovery, filtering, sorting, and details APIs")
+public class MovieController {
+
+    private final MovieService movieService;
+
+    @GetMapping
+    @Operation(summary = "List movies with pagination, sorting, and optional filters")
+    public ResponseEntity<PageResponse<MovieDto>> getMovies(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) MovieStatus status,
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) String language,
+            @RequestParam(required = false) String certification,
+            @RequestParam(defaultValue = "rating") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        return ResponseEntity.ok(
+                movieService.getMovies(query, status, genre, language, certification, sortBy, sortDir, page, size)
+        );
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get full movie details by ID")
+    public ResponseEntity<MovieDto> getMovie(@PathVariable Long id) {
+        return ResponseEntity.ok(movieService.getMovieById(id));
+    }
+
+    @GetMapping("/now-showing")
+    @Operation(summary = "Get all currently showing movies")
+    public ResponseEntity<List<MovieDto>> getNowShowing() {
+        return ResponseEntity.ok(movieService.getNowShowing());
+    }
+
+    @GetMapping("/coming-soon")
+    @Operation(summary = "Get all upcoming movies")
+    public ResponseEntity<List<MovieDto>> getComingSoon() {
+        return ResponseEntity.ok(movieService.getComingSoon());
+    }
+
+    @GetMapping("/search")
+    @Operation(summary = "Search and filter movies by title, genre, language, or certification")
+    public ResponseEntity<PageResponse<MovieDto>> searchMovies(
+            @RequestParam(required = false, name = "q") String q,
+            @RequestParam(required = false) MovieStatus status,
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) String language,
+            @RequestParam(required = false) String certification,
+            @RequestParam(defaultValue = "rating") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        return ResponseEntity.ok(
+                movieService.getMovies(q, status, genre, language, certification, sortBy, sortDir, page, size)
+        );
+    }
+}
