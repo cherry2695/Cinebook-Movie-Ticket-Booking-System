@@ -1,5 +1,6 @@
 package com.cinebook.dto.theatre;
 
+import com.cinebook.entity.enums.TheatreType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,11 +17,20 @@ public class TheatreRequest {
     @NotBlank(message = "Address is required")
     private String address;
 
+    private String locality = "Central";
+
+    private TheatreType theatreType = TheatreType.MULTIPLEX;
+
     @NotBlank(message = "Facilities are required")
     private String facilities;
 
     @NotBlank(message = "Contact info is required")
     private String contactInfo;
+
+    private Double latitude;
+    private Double longitude;
+    private String googleMapsUrl;
+    private String imageUrl;
 
     @Min(1)
     private Integer totalScreens = 2;

@@ -156,6 +156,27 @@ public class SeatLockService {
     }
 
     @Transactional
+    public void releaseActiveUserLocksForShow(Long showId) {
+        Long currentUserId = SecurityUtils.getCurrentUserId();
+        List<SeatLock> activeLocks = seatLockRepository.findByShowIdAndUserIdAndStatus(
+                showId, currentUserId, SeatLockStatus.ACTIVE
+        );
+        for (SeatLock lock : activeLocks) {
+            releaseLockEntity(lock, SeatLockStatus.RELEASED);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public SeatLock getLatestActiveUserLockForShow(Long showId) {
+        Long currentUserId = SecurityUtils.getCurrentUserId();
+        return seatLockRepository.findByShowIdAndUserIdAndStatus(showId, currentUserId, SeatLockStatus.ACTIVE)
+                .stream()
+                .filter(l -> !l.getExpiresAt().isBefore(LocalDateTime.now()))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("No active seat lock found for this show."));
+    }
+
+    @Transactional
     public int releaseExpiredLocks() {
         LocalDateTime now = LocalDateTime.now();
         List<SeatLock> expiredLocks = seatLockRepository.findByStatusAndExpiresAtBefore(SeatLockStatus.ACTIVE, now);

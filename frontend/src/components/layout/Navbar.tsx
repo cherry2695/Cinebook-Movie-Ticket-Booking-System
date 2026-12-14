@@ -84,6 +84,9 @@ export const Navbar: React.FC = () => {
             <NavLink to="/movies" className={navLinkClass}>
               Movies
             </NavLink>
+            <NavLink to="/cinemas" className={navLinkClass}>
+              Cinemas
+            </NavLink>
             <NavLink to="/offers" className={navLinkClass}>
               Offers
             </NavLink>
@@ -212,6 +215,9 @@ export const Navbar: React.FC = () => {
               </Link>
               <Link to="/movies" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-lg hover:bg-cinema-surface text-sm">
                 Movies
+              </Link>
+              <Link to="/cinemas" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-lg hover:bg-cinema-surface text-sm">
+                Cinemas
               </Link>
               <Link to="/offers" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-lg hover:bg-cinema-surface text-sm">
                 Offers

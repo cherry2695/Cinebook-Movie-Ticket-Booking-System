@@ -5,6 +5,7 @@ import {
   CouponValidationResponse,
   FoodCategory,
   FoodItem,
+  Offer,
   Payment,
   PaymentMethod,
 } from '../types';
@@ -14,6 +15,8 @@ export const bookingApi = {
     apiClient.get<FoodItem[]>('/food-items', { params: category ? { category } : {} }).then((r) => r.data),
 
   getActiveCoupons: () => apiClient.get<Coupon[]>('/coupons/active').then((r) => r.data),
+
+  getOffers: () => apiClient.get<Offer[]>('/offers').then((r) => r.data),
 
   validateCoupon: (payload: {
     code: string;

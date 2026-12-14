@@ -44,6 +44,12 @@ public class ShowRequest {
     @DecimalMin("50.00")
     private BigDecimal goldPrice;
 
+    @DecimalMin("50.00")
+    private BigDecimal platinumPrice;
+
+    @DecimalMin("50.00")
+    private BigDecimal reclinerPrice;
+
     @NotNull(message = "Premium price is required")
     @DecimalMin("50.00")
     private BigDecimal premiumPrice;

@@ -44,7 +44,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("""
             SELECT b FROM Booking b
-            WHERE (:status IS NULL OR b.status = :status)
+            WHERE b.isDemoSeeded = false
+              AND (:status IS NULL OR b.status = :status)
               AND (:search IS NULL OR :search = ''
                    OR LOWER(b.bookingReference) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(b.user.email) LIKE LOWER(CONCAT('%', :search, '%'))
@@ -57,15 +58,19 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             Pageable pageable
     );
 
-    long countByStatus(BookingStatus status);
+    @Query("SELECT COUNT(b) FROM Booking b WHERE b.isDemoSeeded = false AND b.status = :status")
+    long countByStatus(@Param("status") BookingStatus status);
 
-    @Query("SELECT COALESCE(SUM(b.totalAmount), 0) FROM Booking b WHERE b.status = 'CONFIRMED'")
+    @Query("SELECT COUNT(b) FROM Booking b WHERE b.isDemoSeeded = false")
+    long countRealBookings();
+
+    @Query("SELECT COALESCE(SUM(b.totalAmount), 0) FROM Booking b WHERE b.isDemoSeeded = false AND b.status = 'CONFIRMED'")
     BigDecimal sumConfirmedRevenue();
 
     @Query("""
             SELECT b.show.movie.id, b.show.movie.title, COUNT(b), COALESCE(SUM(b.totalAmount), 0)
             FROM Booking b
-            WHERE b.status = 'CONFIRMED'
+            WHERE b.isDemoSeeded = false AND b.status = 'CONFIRMED'
             GROUP BY b.show.movie.id, b.show.movie.title
             ORDER BY COUNT(b) DESC
             """)

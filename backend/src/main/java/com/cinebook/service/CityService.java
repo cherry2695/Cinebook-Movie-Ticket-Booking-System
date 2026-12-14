@@ -2,6 +2,7 @@ package com.cinebook.service;
 
 import com.cinebook.dto.city.CityDto;
 import com.cinebook.entity.City;
+import com.cinebook.exception.ResourceNotFoundException;
 import com.cinebook.repository.CityRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,13 +22,23 @@ public class CityService {
                 ? cityRepository.findByActiveTrueAndNameContainingIgnoreCaseOrderByNameAsc(search.trim())
                 : cityRepository.findAllByActiveTrueOrderByNameAsc();
 
-        return cities.stream()
-                .map(c -> CityDto.builder()
-                        .id(c.getId())
-                        .name(c.getName())
-                        .state(c.getState())
-                        .active(c.getActive())
-                        .build())
-                .toList();
+        return cities.stream().map(CityService::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public CityDto getCityById(Long cityId) {
+        City city = cityRepository.findById(cityId)
+                .orElseThrow(() -> new ResourceNotFoundException("City not found with ID: " + cityId));
+        return toDto(city);
+    }
+
+    public static CityDto toDto(City c) {
+        return CityDto.builder()
+                .id(c.getId())
+                .name(c.getName())
+                .state(c.getState())
+                .regionGroup(c.getRegionGroup())
+                .active(c.getActive())
+                .build();
     }
 }

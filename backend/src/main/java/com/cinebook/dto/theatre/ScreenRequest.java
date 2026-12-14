@@ -23,7 +23,7 @@ public class ScreenRequest {
 
     @Min(0)
     @Max(10)
-    private Integer silverRows = 3;
+    private Integer silverRows = 2;
 
     @Min(0)
     @Max(10)
@@ -31,7 +31,15 @@ public class ScreenRequest {
 
     @Min(0)
     @Max(10)
-    private Integer premiumRows = 2;
+    private Integer platinumRows = 2;
+
+    @Min(0)
+    @Max(10)
+    private Integer reclinerRows = 1;
+
+    @Min(0)
+    @Max(10)
+    private Integer premiumRows = 0;
 
     @Min(0)
     @Max(20)

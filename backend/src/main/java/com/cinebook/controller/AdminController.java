@@ -47,6 +47,7 @@ public class AdminController {
     private final BookingService bookingService;
     private final AdminAnalyticsService analyticsService;
     private final UserRepository userRepository;
+    private final TmdbService tmdbService;
 
     @GetMapping("/dashboard")
     @Operation(summary = "Get database-backed platform analytics for admin dashboard")
@@ -78,6 +79,12 @@ public class AdminController {
     public ResponseEntity<Map<String, String>> deleteMovie(@PathVariable Long id) {
         movieService.deleteMovie(id);
         return ResponseEntity.ok(Map.of("message", "Movie deleted successfully."));
+    }
+
+    @PostMapping("/movies/sync-tmdb")
+    @Operation(summary = "Enrich movies from TMDB API when TMDB_API_KEY is configured")
+    public ResponseEntity<Map<String, Object>> syncTmdb() {
+        return ResponseEntity.ok(tmdbService.enrichMoviesFromTmdb());
     }
 
     // --- Theatres & Screens ---

@@ -30,7 +30,7 @@ public class BookingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.createBooking(request));
     }
 
-    @GetMapping("/my")
+    @GetMapping({"/my", "/my-bookings"})
     @Operation(summary = "Get booking history for the authenticated customer")
     public ResponseEntity<List<BookingDto>> getMyBookings() {
         return ResponseEntity.ok(bookingService.getMyBookings());

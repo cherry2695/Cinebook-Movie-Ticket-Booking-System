@@ -55,6 +55,12 @@ public class Show extends BaseTimeEntity {
     @Column(name = "gold_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal goldPrice;
 
+    @Column(name = "platinum_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal platinumPrice;
+
+    @Column(name = "recliner_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal reclinerPrice;
+
     @Column(name = "premium_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal premiumPrice;
 
@@ -62,4 +68,12 @@ public class Show extends BaseTimeEntity {
     @Column(name = "status", nullable = false, columnDefinition = "ENUM('ACTIVE','CANCELLED')")
     @Builder.Default
     private ShowStatus status = ShowStatus.ACTIVE;
+
+    @Column(name = "verified", nullable = false)
+    @Builder.Default
+    private Boolean verified = true;
+
+    @Column(name = "source_name", nullable = false, length = 120)
+    @Builder.Default
+    private String sourceName = "Verified Cinema Schedule";
 }

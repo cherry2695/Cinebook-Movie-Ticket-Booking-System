@@ -54,6 +54,11 @@ public class MovieRequest {
     @DecimalMax("10.0")
     private BigDecimal rating;
 
+    private String ratingSource;
+    private String votesLabel;
+    private String formatsSupported = "2D";
+    private Long tmdbId;
+    private String sourceName;
     private String trailerUrl;
 
     @NotNull(message = "Status is required")

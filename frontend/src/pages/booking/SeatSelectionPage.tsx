@@ -42,7 +42,7 @@ export const SeatSelectionPage: React.FC = () => {
 
   useEffect(() => {
     loadLayout();
-    const poll = setInterval(loadLayout, 10000);
+    const poll = setInterval(loadLayout, 5000);
     return () => clearInterval(poll);
   }, [loadLayout]);
 

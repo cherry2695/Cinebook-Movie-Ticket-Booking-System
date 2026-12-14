@@ -108,10 +108,49 @@ class CineBookIntegrationTest {
         mockMvc.perform(get("/api/admin/dashboard").header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
 
-        // 3. Discovery: cities, movies, search, shows, seats
+        // 3. Discovery: cities, movies, search, shows, seats, offers, theatres
         mockMvc.perform(get("/api/cities"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").exists());
+
+        mockMvc.perform(get("/api/offers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").exists());
+
+        mockMvc.perform(get("/api/search").param("q", "Vrushakarma"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.movies[0].title").value("Vrushakarma"));
+
+        MvcResult theatresRes = mockMvc.perform(get("/api/theatres").param("city", "Hyderabad"))
+                .andExpect(status().isOk())
+                .andReturn();
+        TheatreDto[] theatres = objectMapper.readValue(theatresRes.getResponse().getContentAsString(), TheatreDto[].class);
+        assertThat(theatres.length).isGreaterThanOrEqualTo(30);
+
+        TheatreDto singleScreenTheatre = java.util.Arrays.stream(theatres)
+                .filter(t -> t.getTheatreType() == TheatreType.SINGLE_SCREEN)
+                .findFirst()
+                .orElseThrow();
+        TheatreDto multiplexTheatre = java.util.Arrays.stream(theatres)
+                .filter(t -> t.getTheatreType() == TheatreType.MULTIPLEX)
+                .findFirst()
+                .orElseThrow();
+
+        mockMvc.perform(get("/api/theatres/" + multiplexTheatre.getId() + "/screens"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].seatCapacity").isNumber());
+
+        // Single-screen theatre has 1 allocated movie for today; multiplex has 3 distinct titles
+        String todayStr = LocalDate.now().toString();
+        MvcResult ssMoviesRes = mockMvc.perform(get("/api/theatres/" + singleScreenTheatre.getId() + "/movies").param("date", todayStr))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(ssMoviesRes.getResponse().getContentAsString()).get("movies")).hasSize(1);
+
+        MvcResult mxMoviesRes = mockMvc.perform(get("/api/theatres/" + multiplexTheatre.getId() + "/movies").param("date", todayStr))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(mxMoviesRes.getResponse().getContentAsString()).get("movies")).hasSize(3);
 
         MvcResult movieRes = mockMvc.perform(get("/api/movies/now-showing"))
                 .andExpect(status().isOk())
@@ -134,6 +173,9 @@ class CineBookIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
         ShowSeatLayoutResponse layout = objectMapper.readValue(layoutRes.getResponse().getContentAsString(), ShowSeatLayoutResponse.class);
+        long preBookedCount = layout.getSeats().stream().filter(s -> s.getStatus() == ShowSeatStatus.BOOKED).count();
+        assertThat(preBookedCount).isGreaterThan(0);
+
         List<Long> twoSeatIds = layout.getSeats().stream()
                 .filter(s -> s.getStatus() == ShowSeatStatus.AVAILABLE)
                 .limit(2)
@@ -235,6 +277,37 @@ class CineBookIntegrationTest {
         mockMvc.perform(get("/api/tickets/verify/" + booking.getQrToken()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.bookingReference").value(booking.getBookingReference()));
+
+        mockMvc.perform(get("/api/bookings/my-bookings")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].bookingReference").value(booking.getBookingReference()));
+
+        // 10b. Module 7 show-scoped seat lock & release & confirm
+        Long extraSeatId = layout.getSeats().stream()
+                .filter(s -> s.getStatus() == ShowSeatStatus.AVAILABLE && !twoSeatIds.contains(s.getSeatId()))
+                .findFirst()
+                .orElseThrow()
+                .getSeatId();
+        mockMvc.perform(post("/api/shows/" + showId + "/seats/lock")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"seatIds\":[" + extraSeatId + "]}"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(delete("/api/shows/" + showId + "/seats/lock")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/shows/" + showId + "/seats/lock")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"seatIds\":[" + extraSeatId + "]}"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/shows/" + showId + "/seats/confirm")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"paymentMethod\":\"UPI\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CONFIRMED"));
 
         // 11. Review submission (1 per user per movie)
         ReviewRequest reviewReq = new ReviewRequest();

@@ -13,7 +13,7 @@ export const SeatLayout: React.FC<SeatLayoutProps> = ({
   onToggleSeat,
 }) => {
   const groupedByCategory = useMemo(() => {
-    const categories: SeatCategory[] = ['PREMIUM', 'GOLD', 'SILVER'];
+    const categories: SeatCategory[] = ['RECLINER', 'PLATINUM', 'GOLD', 'SILVER'];
     return categories
       .map((cat) => {
         const catSeats = seats.filter((s) => s.category === cat);
@@ -46,15 +46,15 @@ export const SeatLayout: React.FC<SeatLayoutProps> = ({
 
   const getSeatButtonStyle = (seat: ShowSeat, isSelected: boolean) => {
     if (isSelected) {
-      return 'bg-emerald-500 border-emerald-300 text-white shadow-md shadow-emerald-500/30 scale-105';
+      return 'bg-sky-500 border-sky-300 text-white shadow-md shadow-sky-500/40 scale-105';
     }
     if (seat.status === 'BOOKED') {
-      return 'bg-red-600/85 border-red-400/70 text-white/70 cursor-not-allowed';
+      return 'bg-red-600/90 border-red-400/80 text-white/75 cursor-not-allowed';
     }
     if (seat.status === 'LOCKED') {
-      return 'bg-orange-500/85 border-orange-300/70 text-white cursor-not-allowed';
+      return 'bg-amber-400 border-amber-200 text-slate-950 font-extrabold cursor-not-allowed';
     }
-    return 'bg-slate-600/80 border-slate-400/60 text-slate-100 hover:bg-slate-500 hover:border-white cursor-pointer';
+    return 'bg-emerald-600/85 border-emerald-400 text-white hover:bg-emerald-500 hover:border-emerald-200 cursor-pointer';
   };
 
   return (
@@ -110,9 +110,9 @@ export const SeatLayout: React.FC<SeatLayoutProps> = ({
           </div>
         ))}
 
-        {/* Screen Indicator at front of auditorium */}
+        {/* Screen Indicator */}
         <div className="pt-8 flex flex-col items-center">
-          <div className="w-3/4 h-3 rounded-t-full bg-gradient-to-r from-transparent via-sky-400/70 to-transparent shadow-[0_-8px_24px_rgba(56,189,248,0.45)]" />
+          <div className="w-3/4 h-3 rounded-t-full bg-gradient-to-r from-transparent via-sky-400/75 to-transparent shadow-[0_-8px_24px_rgba(56,189,248,0.45)]" />
           <p className="text-[11px] font-semibold tracking-[0.35em] text-slate-400 uppercase mt-2">
             All Eyes This Way Please — Cinema Screen
           </p>

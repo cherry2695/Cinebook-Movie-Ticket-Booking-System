@@ -11,6 +11,8 @@ import { CitySelectorModal } from './components/layout/CitySelectorModal';
 import { HomePage } from './pages/public/HomePage';
 import { MoviesPage } from './pages/public/MoviesPage';
 import { MovieDetailsPage } from './pages/public/MovieDetailsPage';
+import { TheatresPage } from './pages/public/TheatresPage';
+import { TheatreDetailsPage } from './pages/public/TheatreDetailsPage';
 import { SearchResultsPage } from './pages/public/SearchResultsPage';
 import { OffersPage } from './pages/public/OffersPage';
 import { LoginPage } from './pages/public/LoginPage';
@@ -50,6 +52,8 @@ export default function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/movies" element={<MoviesPage />} />
                   <Route path="/movies/:id" element={<MovieDetailsPage />} />
+                  <Route path="/cinemas" element={<TheatresPage />} />
+                  <Route path="/theatres/:theatreId" element={<TheatreDetailsPage />} />
                   <Route path="/search" element={<SearchResultsPage />} />
                   <Route path="/offers" element={<OffersPage />} />
                   <Route path="/login" element={<LoginPage />} />

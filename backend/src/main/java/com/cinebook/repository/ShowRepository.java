@@ -20,6 +20,7 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
             JOIN FETCH s.screen
             WHERE s.movie.id = :movieId
               AND s.status = 'ACTIVE'
+              AND s.verified = true
               AND (:cityId IS NULL OR t.city.id = :cityId)
               AND (:showDate IS NULL OR s.showDate = :showDate)
             ORDER BY s.showDate ASC, t.name ASC, s.startTime ASC
@@ -38,10 +39,32 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
             JOIN FETCH s.screen
             WHERE s.theatre.id = :theatreId
               AND s.status = 'ACTIVE'
+              AND s.verified = true
               AND (:showDate IS NULL OR s.showDate = :showDate)
             ORDER BY s.showDate ASC, s.startTime ASC
             """)
     List<Show> findActiveShowsByTheatre(
+            @Param("theatreId") Long theatreId,
+            @Param("showDate") LocalDate showDate
+    );
+
+    @Query("""
+            SELECT s FROM Show s
+            JOIN FETCH s.movie
+            JOIN FETCH s.theatre t
+            JOIN FETCH t.city
+            JOIN FETCH s.screen
+            WHERE s.status = 'ACTIVE'
+              AND s.verified = true
+              AND (:cityId IS NULL OR t.city.id = :cityId)
+              AND (:movieId IS NULL OR s.movie.id = :movieId)
+              AND (:theatreId IS NULL OR t.id = :theatreId)
+              AND (:showDate IS NULL OR s.showDate = :showDate)
+            ORDER BY s.showDate ASC, t.name ASC, s.startTime ASC
+            """)
+    List<Show> findFilteredActiveShows(
+            @Param("cityId") Long cityId,
+            @Param("movieId") Long movieId,
             @Param("theatreId") Long theatreId,
             @Param("showDate") LocalDate showDate
     );
@@ -79,4 +102,8 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
     boolean existsByTheatreIdAndStatus(Long theatreId, ShowStatus status);
 
     boolean existsByShowDateGreaterThanEqualAndStatus(LocalDate date, ShowStatus status);
+
+    long countDistinctMovieByTheatreIdAndStatusAndShowDateGreaterThanEqual(
+            Long theatreId, ShowStatus status, LocalDate date
+    );
 }
